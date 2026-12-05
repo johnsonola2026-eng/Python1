@@ -4,6 +4,7 @@ window.geometry('400x400')
 window.title('Password strength checker app')
 def stength_checker():
     lbl1=Label(window,text='type a password for a scan',bg='#483D8B',fg='#000080')
+    
     if lbl1>=5:
         lbl2=Label(window,text='Weak Password',bg='#FF0000',fg='#FF0000')
     elif lbl1==6-8:
