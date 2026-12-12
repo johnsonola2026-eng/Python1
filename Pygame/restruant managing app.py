@@ -36,34 +36,34 @@ class RestrauntOrderManagement:
         quantity_entry=ttk.Entry(frame,width=5)
         quantity_entry.grid(row=i,column=1,padx=10,pady=5)
         self.menu_quantities[item]=quantity_entry
-    self.currancy_var=tk.StringVar()
-    ttk.Label(
-        frame,
+        self.currancy_var=tk.StringVar()
+        ttk.Label(
+            frame,
         text="Currency:",
         font=("Arial",12)
-    ).grid(
+    ).grid(frame,
         row=len(self.menu_items)+1,
         column=0
         padx=10
         pady=5
     )
-    currency_dropdown=ttk.Combobox(
-        frame,
+        currency_dropdown=ttk.Combobox(
+            frame,
         textvariable=self.currancy_var,
         state="readonly",
         width=18,
         values=("USD,INR")
     )
-    currency_dropdown.grid(
+        currency_dropdown.grid(
         row=len(self.menu_items)+1,
         column=1,
         padx=10,
         pady=5
     )
-    currency_dropdown.current(0
-                              self.currency_var.trace("w",self.update_menu_prices))
-    order_button=ttk,Button(
-        frame,
+        currency_dropdown.current(0)
+        self.currency_var.trace("w",self.update_menu_prices);
+        order_button=ttk.button(
+            frame,
         text="Palce Order",
         command=self.place_order
 
