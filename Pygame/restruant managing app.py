@@ -1,87 +1,165 @@
 import tkinter as tk
-from tkinter import ttk,messagebox
-class RestrauntOrderManagement:
-    def __init__(self,window):
-        self.window=window
-        self.window.title('Restraunt Management App')
-        self.menu_items={
-            "FRIES MEAL":2,
-            "LUNCH MEAL":2,
-            "BURGER MEAL":3,
-            "PIZZA MEAL":4,
-            "CHEESE BURGER":2.5,
-            "DRINKS":1
+from pathlib import Path
+from tkinter import messagebox, ttk
+
+
+class RestaurantOrderManagement:
+    def __init__(self, window):
+        self.window = window
+        self.window.title("Restaurant Management App")
+
+        self.menu_items = {
+            "FRIES MEAL": 2,
+            "LUNCH MEAL": 2,
+            "BURGER MEAL": 3,
+            "PIZZA MEAL": 4,
+            "CHEESE BURGER": 2.5,
+            "DRINKS": 1,
         }
+        self.exchange_rate = 82
+        self.setup_background(window)
 
-        self.exchange_rate=82
-        self.setup_bakcground(window)
-        frame=ttk.Frame(window)
-        frame.place(relx=0.5,rely=0.5,anchor=tk.CENTER)
+        frame = ttk.Frame(window)
+        frame.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+
         ttk.Label(
             frame,
-            text="Restraunt Order Management",
-            font=('Arial',20,'bold')
-        ).grid(row=0,columnspan=3,padx=10,pady=10)
-        self.menu_labels={}
-        self.menu_quantities={}
+            text="Restaurant Order Management",
+            font=("Arial", 20, "bold"),
+        ).grid(row=0, column=0, columnspan=3, padx=10, pady=10)
 
-        for i,(item,price) in enumerate(self.menu_items.items(),start=1):
-            label=ttk.Label(
-            frame,
-            text=f"{item},(${price}):",
-            font=("Arial",12)
+        self.menu_labels = {}
+        self.menu_quantities = {}
+        self.currency_var = tk.StringVar(value="USD")
+
+        for row, (item, price) in enumerate(self.menu_items.items(), start=1):
+            label = ttk.Label(
+                frame,
+                text=f"{item} (${price:.2f})",
+                font=("Arial", 12),
+            )
+            label.grid(row=row, column=0, padx=10, pady=5)
+            self.menu_labels[item] = label
+
+            quantity_entry = ttk.Entry(frame, width=5)
+            quantity_entry.insert(0, "0")
+            quantity_entry.grid(row=row, column=1, padx=10, pady=5)
+            self.menu_quantities[item] = quantity_entry
+
+        currency_row = len(self.menu_items) + 1
+        ttk.Label(frame, text="Currency:", font=("Arial", 12)).grid(
+            row=currency_row,
+            column=0,
+            padx=10,
+            pady=5,
         )
-        label.grid(row=i,column=0,padx=10,pady=5)
-        self.menu_labels[item]=label
-        quantity_entry=ttk.Entry(frame,width=5)
-        quantity_entry.grid(row=i,column=1,padx=10,pady=5)
-        self.menu_quantities[item]=quantity_entry
-        self.currancy_var=tk.StringVar()
-        ttk.Label(
-            frame,
-        text="Currency:",
-        font=("Arial",12)
-    ).grid(frame,
-        row=len(self.menu_items)+1,
-        column=0
-        padx=10
-        pady=5
-    )
-        currency_dropdown=ttk.Combobox(
-            frame,
-        textvariable=self.currancy_var,
-        state="readonly",
-        width=18,
-        values=("USD,INR")
-    )
-        currency_dropdown.grid(
-        row=len(self.menu_items)+1,
-        column=1,
-        padx=10,
-        pady=5
-    )
-        currency_dropdown.current(0)
-        self.currency_var.trace("w",self.update_menu_prices);
-        order_button=ttk.button(
-            frame,
-        text="Palce Order",
-        command=self.place_order
 
-    )
-    order_button.grid(
-        row=len(self.menu_items)+2,
-        columnspan=3,
-        padx=10,
-        pady=10
-    )
-    def setup_background(self,root):
-        bg_width,bg_height=800,600
-        canvas=tk.canvas(root,width=bg_width,height=bg_height)
+        currency_dropdown = ttk.Combobox(
+            frame,
+            textvariable=self.currency_var,
+            state="readonly",
+            width=18,
+            values=("USD", "INR"),
+        )
+        currency_dropdown.grid(
+            row=currency_row,
+            column=1,
+            padx=10,
+            pady=5,
+        )
+        currency_dropdown.current(0)
+        self.currency_var.trace_add("write", self.update_menu_prices)
+
+        order_button = ttk.Button(
+            frame,
+            text="Place Order",
+            command=self.place_order,
+        )
+        order_button.grid(
+            row=currency_row + 1,
+            column=0,
+            columnspan=3,
+            padx=10,
+            pady=10,
+        )
+
+    def setup_background(self, root):
+        bg_width, bg_height = 800, 600
+        canvas = tk.Canvas(root, width=bg_width, height=bg_height)
         canvas.pack()
 
-        original_image=tk.PhotoImage(file="Food.png")
-        background_image=original_image.subsample(
-            original_image.width()//bg_width,
-            original_image.height()//bg_height  
-        )
-        canvas.creat_image(0,0,anchor=tk.NW,image='Food.png')
+        image_path = Path(__file__).resolve().with_name("Food.png")
+        try:
+            original_image = tk.PhotoImage(file=str(image_path))
+        except tk.TclError as exc:
+            messagebox.showerror(
+                "Image Error",
+                f"Could not load background image:\n{image_path}\n\n{exc}",
+                parent=root,
+            )
+            return
+
+        scale_x = max(1, original_image.width() // bg_width)
+        scale_y = max(1, original_image.height() // bg_height)
+        scale = max(scale_x, scale_y)
+        self.background_image = original_image.subsample(scale, scale)
+        canvas.create_image(0, 0, anchor=tk.NW, image=self.background_image)
+
+    def update_menu_prices(self, *_args):
+        currency = self.currency_var.get()
+        for item, usd_price in self.menu_items.items():
+            if currency == "INR":
+                price = usd_price * self.exchange_rate
+                symbol = "₹"
+                text = f"{item} ({symbol}{price:.2f})"
+            else:
+                text = f"{item} (${usd_price:.2f})"
+            self.menu_labels[item].config(text=text)
+
+    def place_order(self):
+        currency = self.currency_var.get()
+        total = 0.0
+        order_lines = []
+
+        for item, usd_price in self.menu_items.items():
+            quantity_text = self.menu_quantities[item].get().strip()
+            try:
+                quantity = int(quantity_text)
+                if quantity < 0:
+                    raise ValueError
+            except ValueError:
+                messagebox.showerror(
+                    "Invalid Quantity",
+                    f"Enter a whole number of 0 or greater for {item}.",
+                    parent=self.window,
+                )
+                return
+
+            if quantity:
+                price = usd_price if currency == "USD" else usd_price * self.exchange_rate
+                item_total = quantity * price
+                total += item_total
+                symbol = "$" if currency == "USD" else "₹"
+                order_lines.append(
+                    f"{quantity} x {item} = {symbol}{item_total:.2f}"
+                )
+
+        if not order_lines:
+            messagebox.showinfo(
+                "Empty Order",
+                "Please enter a quantity for at least one item.",
+                parent=self.window,
+            )
+            return
+
+        symbol = "$" if currency == "USD" else "₹"
+        summary = "\n".join(order_lines)
+        summary += f"\n\nTotal: {symbol}{total:.2f}"
+        messagebox.showinfo("Order Summary", summary, parent=self.window)
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.geometry("800x600")
+    app = RestaurantOrderManagement(root)
+    root.mainloop()
