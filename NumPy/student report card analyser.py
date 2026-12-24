@@ -31,9 +31,43 @@ def assign_grade(avg):
         return "F"
 df["Grade"]=df["Average"].apply(assign_grade)
 subjects=["Math","Science","English","History","CS"]
-df[passed_all]=df[subjects].min(axis=1)>=50
+df["passed_all"]=df[subjects].min(axis=1)>=50
 df["Status"]=df["passed_all"].map({True: "PASS", False: "FAIL"})
 
 print("\n FULL CLASS REPORT")
 print("-"*60)
-print(df[["Name","Math","Science","English","History","CS","Total","Average","Grade","Status"]])
+display_cols=["Name","Math","Science","English","History","CS","Total","Average","Grade","Status"]
+pd.set_option("display.width",120)
+pd.set_option("display.max_columns",10)
+print(df[display_cols].to_string(index=False))
+passed_df=df[df["passed_all"]==True].copy()
+
+print(f"\n STUDENTS WHO PASSED ALL SUBJECTS:{len(passed_df)}/{len(df)}")
+top5=passed_df.sort_values("Average",ascending=False).head(5)
+
+print("\n TOP 5 STUDENTS(by Average)")
+print("-"*45)
+print(top5[["Name","Average","Grade"]].to_string(index=False))
+
+print("\n SUBJECT-WISE CLASS PERFORMANCE")
+print("-"*45)
+for subj in subjects:
+    col=df[subj]
+    pass_count=(col>=40).sum()
+    print(f"{subj:<10}: avg={col.mean():.1f} high={col.max()} low={col.min()} pass={pass_count}/20")
+
+print("\n GRADE DEMINTRATION")
+print("-"*25)
+grade_counts=df["Grade"].value_counts().sort_index()
+for grade, count in grade_counts.items():
+        bar=" "*count
+        print(f"{grade:<3} {bar} ({count})")
+
+failed_df=df[df["failed_df"]==False]
+print(f"\n FAILED STUDENTS({len(failed_df)})")
+print("-"*45)
+for _, row in failed_df.iterrows():
+            failed_subject=[s for s in subjects if row[s]<40]
+            print(f"{row['name']:<12}:Failed in{failed_subject}")
+
+print("\n"+"="*60)

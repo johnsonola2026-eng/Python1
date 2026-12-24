@@ -134,6 +134,7 @@ store_stats.to_csv("store_summary.csv")
 print("  ✅ Saved: store_summary.csv")
 cat_stats.to_csv("category_summary.csv")
 print("  ✅ Saved: category_summary.csv")
+
 print("\n" + "=" * 62)
 print(f"  Total transactions analysed : {len(sales)}")
 print(f"  Net revenue generated       : ₹{sales['Net_Revenue'].sum():,.2f}")
